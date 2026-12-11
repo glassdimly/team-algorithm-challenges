@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHALLENGES = path.join(ROOT, 'challenges');
 const LANGS = { js: 'js', ts: 'ts', cs: 'csharp', py: 'python' };
+const PY_MIN = [3, 12]; // oldest Python the challenges support
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
@@ -109,9 +110,9 @@ function runDotnet(dirs) {
 }
 
 function runPython(dirs) {
-  const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
-  if (spawnSync(python, ['--version'], { stdio: 'ignore' }).error) {
-    console.error('The Python challenges need Python 3.9 or later: https://www.python.org/downloads/');
+  const python = findPython();
+  if (!python) {
+    console.error(`The Python challenges need Python ${PY_MIN.join('.')} or later: https://www.python.org/downloads/`);
     return 1;
   }
   const files = dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('_test.py')).map((f) => path.join(d, f)));
@@ -140,4 +141,15 @@ function runPython(dirs) {
   }
   console.log('Watching for changes. Ctrl+C to stop.');
   return new Promise(() => {}); // keep running until Ctrl+C
+}
+
+
+// The newest Python on this machine that's new enough. Plain `python3` is often an
+// old system copy (macOS ships 3.9), so try versioned names first. PYTHON overrides.
+function findPython() {
+  const names = process.env.PYTHON
+    ? [process.env.PYTHON]
+    : [...Array.from({ length: 10 }, (_, i) => `python3.${20 - i}`), 'python3', 'python', 'py'];
+  const check = `import sys; sys.exit(0 if sys.version_info >= (${PY_MIN.join(', ')}) else 1)`;
+  return names.find((name) => spawnSync(name, ['-c', check], { stdio: 'ignore' }).status === 0);
 }

@@ -2,8 +2,6 @@
 
 Run: npm run py tree-from-rows   (re-run on save: npm run py -- --watch tree)
 """
-from __future__ import annotations
-
 from models import Id, Row, TreeNode
 
 

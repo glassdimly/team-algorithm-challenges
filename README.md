@@ -10,7 +10,7 @@ Hands-on coding challenges for keeping algorithm and data-structure skills sharp
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 20.6 or later. For the other languages you also need the [.NET SDK](https://dotnet.microsoft.com/download) 8 or later (C#) or [Python](https://www.python.org/downloads/) 3.9 or later. Python needs no packages. Install only what you'll use.
+You need [Node.js](https://nodejs.org) 20.6 or later. For the other languages you also need the [.NET SDK](https://dotnet.microsoft.com/download) 8 or later (C#) or [Python](https://www.python.org/downloads/) 3.12 or later (the latest is best). Python needs no packages. Install only what you'll use.
 
 ```sh
 git clone https://github.com/glassdimly/team-algorithm-challenges.git

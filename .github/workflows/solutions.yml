@@ -18,7 +18,7 @@ jobs:
           dotnet-version: 8.0.x
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.x' # latest 3.x; 3.9 is checked locally (runners no longer ship it)
+          python-version: '3.x' # always the latest Python 3
       - run: npm ci
       - run: npm run typecheck
       - run: npm run solutions

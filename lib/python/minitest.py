@@ -25,15 +25,14 @@ Starter code raises NotImplementedError; those tests count as "not started".
 
     t.run()
 """
-from __future__ import annotations
-
 import importlib.util
 import os
 import sys
 import traceback
 from contextlib import contextmanager
 from types import ModuleType
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 _COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
 

@@ -1,6 +1,4 @@
 """Reference solution. Try the exercise first!"""
-from __future__ import annotations
-
 from models import Id, Row, TreeNode
 
 

@@ -163,7 +163,6 @@ if (langs.includes('py')) {
 
 Run: npm run py ${name}   (re-run on save: npm run py -- --watch ${name})
 """
-from __future__ import annotations
 
 
 def solve(values: list[int]) -> list[int]:
@@ -171,7 +170,6 @@ def solve(values: list[int]) -> list[int]:
     raise NotImplementedError
 `;
   files['python/solution.py'] = `"""Reference solution. Try the exercise first!"""
-from __future__ import annotations
 
 
 def solve(values: list[int]) -> list[int]:
