@@ -1,4 +1,5 @@
 """Reference solution. Try the exercise first!"""
+
 from models import Id, Row, TreeNode
 
 

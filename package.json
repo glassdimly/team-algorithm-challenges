@@ -2,7 +2,9 @@
   "name": "team-algorithm-challenges",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20.6" },
+  "engines": {
+    "node": ">=20.6"
+  },
   "scripts": {
     "test": "node scripts/run.js",
     "ts": "node scripts/run.js --ts",
@@ -11,11 +13,19 @@
     "watch": "node scripts/run.js --watch",
     "solutions": "node scripts/run.js --all --solutions",
     "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint.js",
+    "lint:fix": "node scripts/lint.js --fix",
     "new": "node scripts/new.js"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^20.17.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.75.0"
   }
 }

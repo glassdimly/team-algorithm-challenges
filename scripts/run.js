@@ -77,7 +77,9 @@ process.exit(failed ? 1 : 0);
 function runNode(lang, dirs) {
   const ext = lang === 'ts' ? '.test.ts' : '.test.js';
   const files = dirs.flatMap((d) =>
-    readdirSync(d).filter((f) => f.endsWith(ext)).map((f) => path.relative(ROOT, path.join(d, f))),
+    readdirSync(d)
+      .filter((f) => f.endsWith(ext))
+      .map((f) => path.relative(ROOT, path.join(d, f))),
   );
   // With no files, `node --test` would go looking for every test in the repo.
   if (!files.length) {
@@ -87,7 +89,8 @@ function runNode(lang, dirs) {
   const nodeArgs = [
     ...(lang === 'ts' ? ['--import', 'tsx'] : []),
     '--test',
-    '--test-reporter', './scripts/reporter.js',
+    '--test-reporter',
+    './scripts/reporter.js',
     ...(watch ? ['--watch'] : []),
     ...files,
   ];
@@ -115,7 +118,11 @@ function runPython(dirs) {
     console.error(`The Python challenges need Python ${PY_MIN.join('.')} or later: https://www.python.org/downloads/`);
     return 1;
   }
-  const files = dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('_test.py')).map((f) => path.join(d, f)));
+  const files = dirs.flatMap((d) =>
+    readdirSync(d)
+      .filter((f) => f.endsWith('_test.py'))
+      .map((f) => path.join(d, f)),
+  );
   const runAll = () => {
     let status = 0;
     for (const f of files) {
@@ -142,7 +149,6 @@ function runPython(dirs) {
   console.log('Watching for changes. Ctrl+C to stop.');
   return new Promise(() => {}); // keep running until Ctrl+C
 }
-
 
 // The newest Python on this machine that's new enough. Plain `python3` is often an
 // old system copy (macOS ships 3.9), so try versioned names first. PYTHON overrides.

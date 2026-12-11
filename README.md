@@ -61,6 +61,21 @@ Each language's `solution` file has a worked answer. Look only after you've trie
 
 To keep your work separate, commit it on your own branch or in your own fork. Please don't push solutions to `main`.
 
+## Lint and formatting
+
+```sh
+npm run lint        # check every language (CI runs this too)
+npm run lint:fix    # fix what can be fixed automatically
+```
+
+| Language | Lint | Format |
+| --- | --- | --- |
+| JavaScript, TypeScript | ESLint, plus `tsc` type checks | Prettier |
+| C# | .NET analyzers (`latest-recommended`, warnings fail) | `dotnet format` |
+| Python | Ruff | Ruff |
+
+The JS, TS and C# tools come with `npm install` and the .NET SDK. For Python, install Ruff (`brew install ruff` or `pipx install ruff`). A tool that isn't installed is skipped with a note, so you only need the ones for the languages you use.
+
 ## Adding a challenge
 
 ```sh
@@ -72,7 +87,7 @@ This creates `challenges/two-sum/` with a README template and, for each language
 
 1. Write the problem in `README.md`, and in the comment at the top of each `exercise` file.
 2. Write the tests, then a solution that passes them.
-3. Check with `npm run solutions two-sum` and `npm run typecheck`.
+3. Check with `npm run solutions two-sum` and `npm run lint`.
 4. Add a row to the table at the top of this README.
 
 An optional `GUIDE.md` next to the README can explain the ideas without giving away the answer.

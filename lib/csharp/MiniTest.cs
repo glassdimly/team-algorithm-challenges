@@ -17,7 +17,7 @@ using System.Text.RegularExpressions;
 
 namespace Challenges.Testing;
 
-public sealed class AssertionFailed(IReadOnlyList<string> lines) : Exception(string.Join("\n", lines))
+public sealed class AssertionFailedException(IReadOnlyList<string> lines) : Exception(string.Join("\n", lines))
 {
     public IReadOnlyList<string> Lines { get; } = lines;
 }
@@ -27,7 +27,7 @@ public static class Assert
     public static void Equal<T>(T expected, T actual)
     {
         if (!Same(expected, actual))
-            throw new AssertionFailed([$"expected {Out.Green(Show(expected))}", $"got      {Out.Red(Show(actual))}"]);
+            throw new AssertionFailedException([$"expected {Out.Green(Show(expected))}", $"got      {Out.Red(Show(actual))}"]);
     }
 
     public static void True(bool actual) => Equal(true, actual);
@@ -50,9 +50,9 @@ public static class Assert
         }
         catch (Exception e)
         {
-            throw new AssertionFailed([$"expected {typeof(TException).Name}, but it threw {e.GetType().Name}: {e.Message}"]);
+            throw new AssertionFailedException([$"expected {typeof(TException).Name}, but it threw {e.GetType().Name}: {e.Message}"]);
         }
-        throw new AssertionFailed([$"expected it to throw {typeof(TException).Name}, but it returned normally"]);
+        throw new AssertionFailedException([$"expected it to throw {typeof(TException).Name}, but it returned normally"]);
     }
 
     static bool Same(object? a, object? b)
@@ -190,7 +190,7 @@ public sealed class TestRunner(string challenge)
         {
             return new Result(c.Name, Status.Todo, []);
         }
-        catch (AssertionFailed a)
+        catch (AssertionFailedException a)
         {
             return new Result(c.Name, Status.Fail, a.Lines);
         }
@@ -202,7 +202,7 @@ public sealed class TestRunner(string challenge)
         }
     }
 
-    Result RunIsolated(Case c)
+    static Result RunIsolated(Case c)
     {
         var self = Environment.ProcessPath!;
         var psi = new ProcessStartInfo(self) { RedirectStandardOutput = true, RedirectStandardError = true };
@@ -217,7 +217,7 @@ public sealed class TestRunner(string challenge)
         var stderr = p.StandardError.ReadToEndAsync();
         p.WaitForExit();
         var lines = stdout.Result.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-        var marker = lines.FindLastIndex(l => l.StartsWith(ResultMarker));
+        var marker = lines.FindLastIndex(l => l.StartsWith(ResultMarker, StringComparison.Ordinal));
 
         // Pass on whatever the code printed, so Console.WriteLine debugging still works.
         foreach (var l in lines.Take(marker >= 0 ? marker : lines.Count).Where(l => l.Length > 0))
@@ -241,7 +241,7 @@ public sealed class TestRunner(string challenge)
         foreach (Match m in Regex.Matches(e.StackTrace ?? "", @" in (.+?):line (\d+)"))
         {
             var file = m.Groups[1].Value;
-            if (file.EndsWith("Tests.cs") || file.EndsWith("MiniTest.cs")) continue;
+            if (file.EndsWith("Tests.cs", StringComparison.Ordinal) || file.EndsWith("MiniTest.cs", StringComparison.Ordinal)) continue;
             return $"{Rel(file)}:{m.Groups[2].Value}";
         }
         return null;

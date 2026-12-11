@@ -9,6 +9,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Lint: the .NET SDK's recommended analyzers, plus code-style rules from .editorconfig. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- `npm run solutions` passes -p:Solutions=true to build Solution.cs instead of Exercise.cs.
          Each mode gets its own build folders, so switching back and forth stays fast. -->
     <Solutions Condition="'$(Solutions)' == ''">false</Solutions>

@@ -25,13 +25,14 @@ Starter code raises NotImplementedError; those tests count as "not started".
 
     t.run()
 """
+
 import importlib.util
 import os
 import sys
 import traceback
+from collections.abc import Callable
 from contextlib import contextmanager
 from types import ModuleType
-from collections.abc import Callable
 from typing import Any
 
 _COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
@@ -91,7 +92,7 @@ def assert_raises(exc_type: type[BaseException], code: Callable[[], Any]) -> Non
     except exc_type:
         return
     except Exception as e:
-        raise AssertionFailed([f"expected {exc_type.__name__}, but it raised {type(e).__name__}: {e}"])
+        raise AssertionFailed([f"expected {exc_type.__name__}, but it raised {type(e).__name__}: {e}"]) from e
     raise AssertionFailed([f"expected it to raise {exc_type.__name__}, but it returned normally"])
 
 
@@ -103,7 +104,7 @@ def _where_it_raised(e: BaseException) -> str | None:
         i = path.rfind("/challenges/")
         if i < 0 or path.endswith("_test.py"):
             continue  # the standard library, this harness, or the tests themselves
-        return f"{path[i + 1:]}:{frame.lineno}"
+        return f"{path[i + 1 :]}:{frame.lineno}"
     return None
 
 
@@ -121,6 +122,7 @@ class TestRunner:
         def register(fn: Callable[[], Any]) -> Callable[[], Any]:
             self._groups[-1][1].append((name, fn))
             return fn
+
         return register
 
     def run(self) -> None:
@@ -169,4 +171,3 @@ class TestRunner:
             if where:
                 lines.append(dim(f"at {where}"))
             return "fail", name, lines
-

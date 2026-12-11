@@ -16,7 +16,9 @@ const args = process.argv.slice(2);
 const name = args.find((a) => !a.startsWith('--'));
 const langsArg = args.find((a) => a.startsWith('--langs'));
 const langsIdx = args.indexOf('--langs');
-const langs = (langsArg?.includes('=') ? langsArg.split('=')[1] : langsIdx >= 0 ? args[langsIdx + 1] : 'js,ts,cs,py').split(',');
+const langs = (
+  langsArg?.includes('=') ? langsArg.split('=')[1] : langsIdx >= 0 ? args[langsIdx + 1] : 'js,ts,cs,py'
+).split(',');
 
 if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) {
   console.error('Usage: npm run new <kebab-case-name, starting with a letter> [-- --langs js,ts,cs,py]');
@@ -30,7 +32,10 @@ if (existsSync(dir)) {
 
 const title = name.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const snake = name.replace(/-/g, '_');
-const pascal = name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+const pascal = name
+  .split('-')
+  .map((w) => w[0].toUpperCase() + w.slice(1))
+  .join('');
 
 const files = {
   'README.md': `# ${title}
@@ -201,5 +206,9 @@ for (const [file, body] of Object.entries(files)) {
   mkdirSync(path.dirname(full), { recursive: true });
   writeFileSync(full, body);
 }
-console.log(`Created challenges/${name}/ with:\n${Object.keys(files).map((f) => `  ${f}`).join('\n')}`);
+console.log(
+  `Created challenges/${name}/ with:\n${Object.keys(files)
+    .map((f) => `  ${f}`)
+    .join('\n')}`,
+);
 console.log(`\nTry it: npm run solutions ${name}`);

@@ -1,0 +1,6 @@
+# Prettier formats JS, TS, JSON and YAML. Markdown is left as written (the guides
+# use hand-aligned diagrams), and the other languages have their own formatters.
+*.md
+package-lock.json
+**/bin/
+**/obj/

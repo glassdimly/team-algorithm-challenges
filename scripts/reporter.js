@@ -17,7 +17,11 @@ import path from 'node:path';
 
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code) => (s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
-const green = paint(32), red = paint(31), dim = paint(2), yellow = paint(33), bold = paint(1);
+const green = paint(32),
+  red = paint(31),
+  dim = paint(2),
+  yellow = paint(33),
+  bold = paint(1);
 
 const ROOT = process.cwd();
 
@@ -43,7 +47,15 @@ function whereItThrew(err) {
 
 // Assertions where "expected X, got Y" makes sense. For the rest (notEqual,
 // match, doesNotThrow...) the assertion's own first line says it better.
-const COMPARISONS = new Set(['strictEqual', 'deepStrictEqual', 'equal', 'deepEqual', '==', '===', 'partialDeepStrictEqual']);
+const COMPARISONS = new Set([
+  'strictEqual',
+  'deepStrictEqual',
+  'equal',
+  'deepEqual',
+  '==',
+  '===',
+  'partialDeepStrictEqual',
+]);
 
 function explain(err) {
   const cause = err?.cause ?? err;
@@ -52,9 +64,11 @@ function explain(err) {
   if (cause?.operator === 'throws' || cause?.operator === 'rejects') {
     // assert.throws / assert.rejects: either nothing was thrown, or the wrong thing was.
     const verb = cause.operator === 'throws' ? 'throw' : 'reject';
-    out.push(cause.actual instanceof Object && cause.actual.message
-      ? `threw the wrong error: ${cause.actual.message}`
-      : `expected it to ${verb} with an Error, but it ${verb === 'throw' ? 'returned normally' : 'resolved'}`);
+    out.push(
+      cause.actual instanceof Object && cause.actual.message
+        ? `threw the wrong error: ${cause.actual.message}`
+        : `expected it to ${verb} with an Error, but it ${verb === 'throw' ? 'returned normally' : 'resolved'}`,
+    );
   } else if (COMPARISONS.has(cause?.operator)) {
     out.push(`expected ${green(show(cause.expected))}`);
     out.push(`got      ${red(show(cause.actual))}`);
@@ -83,7 +97,13 @@ export default async function* compactReporter(source) {
   let totals = { pass: 0, fail: 0, todo: 0, skip: 0 };
   let challenges = new Set();
 
-  const leaf = (data, status) => ({ kind: 'test', name: data.name, nesting: data.nesting, status, error: data.details?.error });
+  const leaf = (data, status) => ({
+    kind: 'test',
+    name: data.name,
+    nesting: data.nesting,
+    status,
+    error: data.details?.error,
+  });
 
   function render(item, indent) {
     const pad = '  '.repeat(indent);
@@ -96,7 +116,9 @@ export default async function* compactReporter(source) {
     // A group: collapse it when nothing in it has been started yet.
     const leaves = flatten(item);
     if (leaves.length && leaves.every((t) => t.status === 'todo')) {
-      return [`${pad}${yellow('○')} ${bold(item.name)}${dim(`: not started (${leaves.length} test${leaves.length === 1 ? '' : 's'})`)}`];
+      return [
+        `${pad}${yellow('○')} ${bold(item.name)}${dim(`: not started (${leaves.length} test${leaves.length === 1 ? '' : 's'})`)}`,
+      ];
     }
     return [`${pad}${bold(item.name)}`, ...item.children.flatMap((c) => render(c, indent + 1))];
   }
@@ -140,16 +162,24 @@ export default async function* compactReporter(source) {
       // Node 20 names it by absolute path, Node 22 by relative path.
       if (type !== 'test:fail') continue;
       item = {
-        kind: 'test', name: `could not load ${path.relative(ROOT, data.file)}`, nesting: data.nesting, status: 'fail',
+        kind: 'test',
+        name: `could not load ${path.relative(ROOT, data.file)}`,
+        nesting: data.nesting,
+        status: 'fail',
         error: 'the error is printed above (look for the │ lines)',
       };
     } else if (data.details?.type === 'suite' || children.length) {
       item = { kind: 'group', name: data.name, nesting: data.nesting, children };
     } else {
-      const status = data.skip ? 'skip'
-        : type === 'test:pass' ? 'pass'
-        : data.todo ? 'skip' // { todo: true } tests don't count as failures in node:test either
-        : isTodo(data.details?.error) ? 'todo' : 'fail';
+      const status = data.skip
+        ? 'skip'
+        : type === 'test:pass'
+          ? 'pass'
+          : data.todo
+            ? 'skip' // { todo: true } tests don't count as failures in node:test either
+            : isTodo(data.details?.error)
+              ? 'todo'
+              : 'fail';
       item = leaf(data, status);
     }
 
