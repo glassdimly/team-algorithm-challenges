@@ -1,0 +1,2 @@
+<!-- Settings are shared in challenges/Directory.Build.props. -->
+<Project Sdk="Microsoft.NET.Sdk" />

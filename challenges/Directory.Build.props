@@ -1,0 +1,25 @@
+<!-- Shared settings for every C# challenge project under challenges/*/csharp. -->
+<Project>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Builds with any .NET SDK from 8 up and runs on the newest runtime installed. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- `npm run solutions` passes -p:Solutions=true to build Solution.cs instead of Exercise.cs.
+         Each mode gets its own build folders, so switching back and forth stays fast. -->
+    <Solutions Condition="'$(Solutions)' == ''">false</Solutions>
+    <BaseIntermediateOutputPath Condition="'$(Solutions)' == 'true'">obj/solutions/</BaseIntermediateOutputPath>
+    <BaseOutputPath Condition="'$(Solutions)' == 'true'">bin/solutions/</BaseOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Everything except the two implementations, plus the shared test harness. -->
+    <Compile Include="*.cs" Exclude="Exercise.cs;Solution.cs" />
+    <Compile Include="Solution.cs" Condition="'$(Solutions)' == 'true'" />
+    <Compile Include="Exercise.cs" Condition="'$(Solutions)' != 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../lib/csharp/*.cs" />
+  </ItemGroup>
+</Project>
