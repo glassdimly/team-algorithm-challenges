@@ -7,6 +7,7 @@
     "test": "node scripts/run.js",
     "ts": "node scripts/run.js --ts",
     "cs": "node scripts/run.js --cs",
+    "py": "node scripts/run.js --py",
     "watch": "node scripts/run.js --watch",
     "solutions": "node scripts/run.js --all --solutions",
     "typecheck": "tsc --noEmit",

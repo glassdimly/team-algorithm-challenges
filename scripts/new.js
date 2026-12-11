@@ -2,7 +2,7 @@
 // Creates a new challenge folder with starter files for every language.
 //
 //   npm run new two-sum
-//   npm run new two-sum -- --langs js,ts      (only some languages)
+//   npm run new two-sum -- --langs js,py      (only some languages)
 //
 // You get a README, plus for each language an exercise, a solution and a test
 // file, all wired up so `npm test two-sum` runs straight away. Fill them in,
@@ -16,10 +16,10 @@ const args = process.argv.slice(2);
 const name = args.find((a) => !a.startsWith('--'));
 const langsArg = args.find((a) => a.startsWith('--langs'));
 const langsIdx = args.indexOf('--langs');
-const langs = (langsArg?.includes('=') ? langsArg.split('=')[1] : langsIdx >= 0 ? args[langsIdx + 1] : 'js,ts,cs').split(',');
+const langs = (langsArg?.includes('=') ? langsArg.split('=')[1] : langsIdx >= 0 ? args[langsIdx + 1] : 'js,ts,cs,py').split(',');
 
 if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) {
-  console.error('Usage: npm run new <kebab-case-name, starting with a letter> [-- --langs js,ts,cs]');
+  console.error('Usage: npm run new <kebab-case-name, starting with a letter> [-- --langs js,ts,cs,py]');
   process.exit(1);
 }
 const dir = path.join(ROOT, 'challenges', name);
@@ -29,6 +29,7 @@ if (existsSync(dir)) {
 }
 
 const title = name.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const snake = name.replace(/-/g, '_');
 const pascal = name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 
 const files = {
@@ -48,7 +49,7 @@ What the challenge is, with a small example.
 
 | Language | Your file | Run the tests |
 | --- | --- | --- |
-${langs.includes('js') ? `| JavaScript | [\`js/exercise.js\`](js/exercise.js) | \`npm test ${name}\` |\n` : ''}${langs.includes('ts') ? `| TypeScript | [\`ts/exercise.ts\`](ts/exercise.ts) | \`npm run ts ${name}\` |\n` : ''}${langs.includes('cs') ? `| C# | [\`csharp/Exercise.cs\`](csharp/Exercise.cs) | \`npm run cs ${name}\` |\n` : ''}
+${langs.includes('js') ? `| JavaScript | [\`js/exercise.js\`](js/exercise.js) | \`npm test ${name}\` |\n` : ''}${langs.includes('ts') ? `| TypeScript | [\`ts/exercise.ts\`](ts/exercise.ts) | \`npm run ts ${name}\` |\n` : ''}${langs.includes('cs') ? `| C# | [\`csharp/Exercise.cs\`](csharp/Exercise.cs) | \`npm run cs ${name}\` |\n` : ''}${langs.includes('py') ? `| Python | [\`python/exercise.py\`](python/exercise.py) | \`npm run py ${name}\` |\n` : ''}
 A worked answer for each language is in its \`solution\` file. Try first.
 `,
 };
@@ -154,6 +155,46 @@ t.Group("Solve", () =>
 });
 
 return t.Run(args);
+`;
+}
+
+if (langs.includes('py')) {
+  files['python/exercise.py'] = `"""${title}
+
+Run: npm run py ${name}   (re-run on save: npm run py -- --watch ${name})
+"""
+from __future__ import annotations
+
+
+def solve(values: list[int]) -> list[int]:
+    """Describe exactly what to build here."""
+    raise NotImplementedError
+`;
+  files['python/solution.py'] = `"""Reference solution. Try the exercise first!"""
+from __future__ import annotations
+
+
+def solve(values: list[int]) -> list[int]:
+    return list(values)
+`;
+  files[`python/${snake}_test.py`] = `import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../lib/python"))
+
+from minitest import TestRunner, assert_equal, load  # noqa: E402
+
+challenge = load(__file__)
+t = TestRunner("${name}")
+
+with t.group("solve"):
+
+    @t.test("example")
+    def _():
+        assert_equal([1, 2], challenge.solve([1, 2]))
+
+
+t.run()
 `;
 }
 

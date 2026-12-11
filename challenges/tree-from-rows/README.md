@@ -39,11 +39,12 @@ The exact rules are in the comments at the top of each exercise file.
 | JavaScript | [`js/exercise.js`](js/exercise.js) | `npm test tree-from-rows` |
 | TypeScript | [`ts/exercise.ts`](ts/exercise.ts) | `npm run ts tree-from-rows` |
 | C# | [`csharp/Exercise.cs`](csharp/Exercise.cs) | `npm run cs tree-from-rows` |
+| Python | [`python/exercise.py`](python/exercise.py) | `npm run py tree-from-rows` |
 
-The C# version uses `string` ids and expects an `ArgumentException` for bad data.
+Names follow each language's style: `build_tree`, `longest_path` and `is_balanced` in Python, `BuildTree` and so on in C#. For bad data, C# expects an `ArgumentException` and Python a `ValueError`. The C# version uses `string` ids.
 
 ## Stuck?
 
 [GUIDE.md](GUIDE.md) walks through how to think about it: which data structure to pick and why, where to catch each kind of bad data, and why the deep chain breaks recursion. It explains techniques without handing you the answers.
 
-A worked answer for each language is in `solution.js`, `solution.ts` or `Solution.cs`. Try first.
+A worked answer for each language is in `solution.js`, `solution.ts`, `Solution.cs` or `solution.py`. Try first.

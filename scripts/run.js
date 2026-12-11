@@ -5,21 +5,22 @@
 //   npm test tree                  challenges whose name starts with "tree"
 //   npm run ts tree                TypeScript version
 //   npm run cs tree                C# version
-//   npm run watch tree             re-run on every save (add --ts / --cs for other languages)
+//   npm run py tree                Python version
+//   npm run watch tree             re-run on every save (add --ts / --cs / --py for other languages)
 //   npm run solutions              run the reference solutions in every language
 //
 // Flags (after `--` when going through npm, e.g. `npm test -- --ts --watch tree`):
-//   --js --ts --cs   pick languages (default: --js; --all for every language)
+//   --js --ts --cs --py   pick languages (default: --js; --all for every language)
 //   --solutions      test solution.* instead of exercise.*
 //   --watch          re-run on save
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, watch as watchFiles } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHALLENGES = path.join(ROOT, 'challenges');
-const LANGS = { js: 'js', ts: 'ts', cs: 'csharp' };
+const LANGS = { js: 'js', ts: 'ts', cs: 'csharp', py: 'python' };
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
@@ -41,7 +42,13 @@ if (!picked.length) {
   process.exit(1);
 }
 
-const env = { ...process.env, DOTNET_NOLOGO: '1', ...(solutions ? { SOLUTIONS: '1' } : {}) };
+const env = {
+  ...process.env,
+  DOTNET_NOLOGO: '1',
+  PYTHONDONTWRITEBYTECODE: '1', // no __pycache__ folders next to your code
+  PYTHONIOENCODING: 'utf-8', // ✓ and ✗ print on Windows consoles too
+  ...(solutions ? { SOLUTIONS: '1' } : {}),
+};
 
 if (watch && langs.length > 1) {
   console.error('--watch works with one language at a time.');
@@ -60,7 +67,8 @@ for (const lang of langs) {
     continue;
   }
   if (langs.length > 1) console.log(`\n── ${lang} ${'─'.repeat(40)}\n`);
-  const code = lang === 'cs' ? runDotnet(dirs) : runNode(lang, dirs);
+  // In watch mode, runPython returns a promise that never settles: it keeps running until Ctrl+C.
+  const code = await (lang === 'cs' ? runDotnet(dirs) : lang === 'py' ? runPython(dirs) : runNode(lang, dirs));
   if (code !== 0) failed = true;
 }
 process.exit(failed ? 1 : 0);
@@ -98,4 +106,38 @@ function runDotnet(dirs) {
     if (r.status !== 0) status = 1;
   }
   return status;
+}
+
+function runPython(dirs) {
+  const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
+  if (spawnSync(python, ['--version'], { stdio: 'ignore' }).error) {
+    console.error('The Python challenges need Python 3.9 or later: https://www.python.org/downloads/');
+    return 1;
+  }
+  const files = dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('_test.py')).map((f) => path.join(d, f)));
+  const runAll = () => {
+    let status = 0;
+    for (const f of files) {
+      const r = spawnSync(python, [f], { cwd: ROOT, env, stdio: 'inherit' });
+      if (r.status !== 0) status = 1;
+    }
+    return status;
+  };
+  if (!watch) return runAll();
+
+  // Re-run whenever a .py file in these challenges (or the shared harness) changes.
+  runAll();
+  let timer;
+  for (const dir of [...dirs, path.join(ROOT, 'lib', 'python')]) {
+    watchFiles(dir, (_event, file) => {
+      if (!String(file).endsWith('.py')) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        console.log(`\n${'─'.repeat(50)}\n`);
+        runAll();
+      }, 150);
+    });
+  }
+  console.log('Watching for changes. Ctrl+C to stop.');
+  return new Promise(() => {}); // keep running until Ctrl+C
 }

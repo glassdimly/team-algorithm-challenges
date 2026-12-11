@@ -1,16 +1,16 @@
 # Algorithm challenges
 
-Hands-on coding challenges for keeping algorithm and data-structure skills sharp. Each one comes with tests, a study guide where there is one, and a reference solution, in JavaScript, TypeScript and C#.
+Hands-on coding challenges for keeping algorithm and data-structure skills sharp. Each one comes with tests, a study guide where there is one, and a reference solution, in JavaScript, TypeScript, C# and Python.
 
 ## The challenges
 
 | Challenge | Topics | Languages |
 | --- | --- | --- |
-| [Tree from rows](challenges/tree-from-rows) | hash maps, recursion and its limits, iterative tree walks, messy input | JS · TS · C# |
+| [Tree from rows](challenges/tree-from-rows) | hash maps, recursion and its limits, iterative tree walks, messy input | JS · TS · C# · Python |
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 20.6 or later. For the C# versions you also need the [.NET SDK](https://dotnet.microsoft.com/download), version 8 or later.
+You need [Node.js](https://nodejs.org) 20.6 or later. For the other languages you also need the [.NET SDK](https://dotnet.microsoft.com/download) 8 or later (C#) or [Python](https://www.python.org/downloads/) 3.9 or later. Python needs no packages. Install only what you'll use.
 
 ```sh
 git clone https://github.com/glassdimly/team-algorithm-challenges.git
@@ -21,15 +21,16 @@ npm install
 ## Doing a challenge
 
 1. Open the challenge's folder and read its `README.md`.
-2. Pick a language, open its `exercise` file, and replace each `TODO` (or `NotImplementedException` in C#) with your code.
+2. Pick a language, open its `exercise` file, and replace each `TODO` (`NotImplementedException` in C#, `NotImplementedError` in Python) with your code.
 3. Run the tests:
 
 ```sh
 npm test tree-from-rows          # JavaScript
 npm run ts tree-from-rows        # TypeScript
 npm run cs tree-from-rows        # C#
+npm run py tree-from-rows        # Python
 npm run watch tree               # JavaScript, re-run on every save
-npm run ts -- --watch tree       # the same for TypeScript (or --cs)
+npm run ts -- --watch tree       # the same for TypeScript (or --cs, --py)
 npm test                         # every challenge
 ```
 
@@ -54,7 +55,7 @@ depth
 tree-from-rows: 4 of 21 passing · 2 failing · 15 not started
 ```
 
-Anything your code prints (`console.log`, `Console.WriteLine`) shows up marked with `│`, just above the group it came from.
+Anything your code prints (`console.log`, `Console.WriteLine`, `print`) shows up marked with `│`, just above the group it came from.
 
 Each language's `solution` file has a worked answer. Look only after you've tried. `npm run solutions` runs every test against the solutions, and they should all pass.
 
@@ -64,7 +65,7 @@ To keep your work separate, commit it on your own branch or in your own fork. Pl
 
 ```sh
 npm run new two-sum                     # every language
-npm run new two-sum -- --langs js,ts    # only some
+npm run new two-sum -- --langs js,py    # only some
 ```
 
 This creates `challenges/two-sum/` with a README template and, for each language, an `exercise`, a `solution` and a test file. It's all wired up, so `npm run solutions two-sum` passes straight away. Then:
@@ -87,13 +88,15 @@ challenges/
     js/  exercise.js  solution.js  <challenge>.test.js
     ts/  exercise.ts  solution.ts  <challenge>.test.ts  (types.ts)
     csharp/  Exercise.cs  Solution.cs  Tests.cs  <Challenge>.csproj
+    python/  exercise.py  solution.py  <challenge>_test.py  (models.py)
 lib/
   js/load.js                   tests import exercise.* (or solution.* in solutions mode)
   csharp/MiniTest.cs           small C# test harness with the same compact output
+  python/minitest.py           the same for Python (standard library only)
 scripts/
-  run.js                       npm test / ts / cs / watch / solutions
+  run.js                       npm test / ts / cs / py / watch / solutions
   reporter.js                  the compact node:test reporter
   new.js                       npm run new
 ```
 
-JavaScript and TypeScript tests use Node's built-in test runner (`node:test`). TypeScript runs through [tsx](https://tsx.is), which strips types without checking them, so use `npm run typecheck` to see type errors. Each C# challenge is a small console app that builds either `Exercise.cs` or `Solution.cs`, and tests run on a 1 MB stack so that recursion limits match on every OS.
+JavaScript and TypeScript tests use Node's built-in test runner (`node:test`). TypeScript runs through [tsx](https://tsx.is), which strips types without checking them, so use `npm run typecheck` to see type errors. Each C# challenge is a small console app that builds either `Exercise.cs` or `Solution.cs`, and tests run on a 1 MB stack so that recursion limits match on every OS. Python tests are plain scripts using a small harness from the standard library, so there is nothing to `pip install`.

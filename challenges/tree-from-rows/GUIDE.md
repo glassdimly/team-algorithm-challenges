@@ -224,9 +224,9 @@ You can even combine both jobs into the post-order pass: as each node's depth is
 | isBalanced: chain is balanced | nodes with < 2 children pass at that node |
 | imbalance deep inside | check **every** node, not just the root |
 
-Run `npm test tree-from-rows` (or `npm run ts` / `npm run cs`). The worked answer is in `solution.js` / `solution.ts` / `Solution.cs`, but try first.
+Run `npm test tree-from-rows` (or `npm run ts` / `npm run cs` / `npm run py`). The worked answer is in `solution.js` / `solution.ts` / `Solution.cs` / `solution.py`, but try first.
 
-## 10. Notes for TypeScript and C#
+## 10. Notes for TypeScript, C# and Python
 
 The snippets above are JavaScript. The ideas carry over directly; here is what changes.
 
@@ -246,3 +246,17 @@ The snippets above are JavaScript. The ideas carry over directly; here is what c
 > **A stack overflow in C# is fatal**
 >
 > In JavaScript a too-deep recursion throws a `RangeError` you could catch. In .NET a stack overflow **kills the whole process**; no `catch` can stop it. The test runner runs the 100,000-deep bonus test in a separate process (on a 1 MB stack, the Windows default) so a crash shows up as one failed test instead of ending the run.
+
+**Python.** The types are in `python/models.py`: `Row(id, parent_id)` and `TreeNode(id, children)`.
+
+| JavaScript | Python |
+| --- | --- |
+| `new Map()` | a plain `dict`. Unlike a JS object, it keeps key types apart: `1` and `"1"` are different keys |
+| `map.get(id)` → `undefined` | `nodes.get(id)` → `None`; `nodes[id]` *raises* `KeyError` (the tests want a `ValueError`) |
+| `throw new Error(...)` | `raise ValueError(...)` |
+| array as a stack: `push` / `pop` | a `list`: `append` / `pop` |
+| array as a queue (avoid `shift`) | `collections.deque`: `append` / `popleft` are O(1); avoid `list.pop(0)`, which is O(n) like `shift` |
+| `Math.max(...arr)` | `max(arr)`. No spread limit, but it raises `ValueError` on an empty list: use `max(arr, default=0)` |
+| `RangeError: Maximum call stack size exceeded` | `RecursionError` after only about **1,000** nested calls, ten times fewer than Node |
+
+Python's low recursion limit means even a 2,000-deep chain breaks the textbook recursive `depth`. You *can* raise it with `sys.setrecursionlimit`, but that only moves the cliff (and a high enough value crashes the interpreter outright). The iterative walks in sections 5 to 7 are the real fix.
